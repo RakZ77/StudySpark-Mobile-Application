@@ -1,15 +1,19 @@
+
 package kh.edu.rupp.studyspark
 
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.material3.Text
+import androidx.activity.enableEdgeToEdge
+import kh.edu.rupp.studyspark.ui.splash.SplashScreen
 
-class MainActivity: ComponentActivity() {
+
+class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContent {
-            Text("Hello World")
+            SplashScreen()
         }
     }
 }
