@@ -24,7 +24,7 @@ class SecurityConfig {
             .authorizeHttpRequests {
                 it.requestMatchers("/api/health", "/api/auth/**", "/error").permitAll()
                     .anyRequest().authenticated()
-            }
+            }.oauth2ResourceServer { it.jwt { } }
         return http.build()
     }
 }

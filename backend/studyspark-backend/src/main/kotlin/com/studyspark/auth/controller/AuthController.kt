@@ -1,5 +1,7 @@
 package com.studyspark.auth.controller
 
+import com.studyspark.auth.dto.AuthResponse
+import com.studyspark.auth.dto.LoginRequest
 import com.studyspark.auth.dto.RegisterRequest
 import com.studyspark.auth.service.AuthService
 import com.studyspark.user.dto.UserResponse
@@ -21,5 +23,10 @@ class AuthController(
     fun register(@Valid @RequestBody request: RegisterRequest) : ResponseEntity<UserResponse> {
         val response = authService.register(request)
         return ResponseEntity.status(HttpStatus.CREATED).body(response)
+    }
+
+    @PostMapping("/login")
+    fun login(@Valid @RequestBody request: LoginRequest) : ResponseEntity<AuthResponse> {
+        return ResponseEntity.ok(authService.login(request))
     }
 }

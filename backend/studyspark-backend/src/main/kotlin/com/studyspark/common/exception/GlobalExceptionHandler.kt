@@ -32,4 +32,14 @@ class GlobalExceptionHandler {
         )
         return ResponseEntity.badRequest().body(body)
     }
+
+    @ExceptionHandler(InvalidCredentialsException::class)
+    fun handleInvalidCredentials(ex: InvalidCredentialsException): ResponseEntity<ErrorResponse>{
+        val body = ErrorResponse(
+            status = HttpStatus.UNAUTHORIZED.value(),
+            error = "Unauthorized",
+            message = ex.message ?: "Invalid email or password"
+        )
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body)
+    }
 }

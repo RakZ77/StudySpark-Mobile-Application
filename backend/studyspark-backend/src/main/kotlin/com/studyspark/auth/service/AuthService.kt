@@ -1,7 +1,12 @@
 package com.studyspark.auth.service
 
+import com.studyspark.auth.dto.AuthResponse
+import com.studyspark.auth.dto.LoginRequest
 import com.studyspark.auth.dto.RegisterRequest
 import com.studyspark.common.exception.EmailAlreadyExistsException
+import com.studyspark.common.exception.InvalidCredentialsException
+import com.studyspark.security.JwtProperties
+import com.studyspark.security.JwtService
 import com.studyspark.user.dto.UserResponse
 import com.studyspark.user.entity.UserEntity
 import com.studyspark.user.entity.UserProfileEntity
@@ -18,7 +23,10 @@ class AuthService(
     private val userRepository: UserRepository,
     private val userProfileRepository: UserProfileRepository,
     private val userSettingsRepository: UserSettingsRepository,
-    private val passwordEncoder: PasswordEncoder
+    private val passwordEncoder: PasswordEncoder,
+    private val jwtService: JwtService,
+    private val refreshTokenService: RefreshTokenService,
+    private val jwtProperties: JwtProperties
 ) {
 
     @Transactional
@@ -40,5 +48,25 @@ class AuthService(
         userSettingsRepository.save(UserSettingsEntity(userId = userId))
 
         return UserResponse(id = userId, email = user.email, fullName = fullName)
+    }
+
+    fun login(request: LoginRequest): AuthResponse {
+        val email = request.email.trim().lowercase()
+
+        val user = userRepository.findByEmail(email)
+
+        if (user == null || !passwordEncoder.matches(request.password, user.passwordHash)) {
+            throw InvalidCredentialsException()
+        }
+
+        val userId = requireNotNull(user.id)
+        val fullName = userProfileRepository.findUserById(userId)?.fullName
+
+        return AuthResponse(
+            accessToken = jwtService.generateAccessToken(userId, user.email),
+            refreshToken = refreshTokenService.createRefreshToken(userId),
+            expiresInSeconds = jwtProperties.accessTokenMinutes * 60,
+            user = UserResponse(id = userId, email = user.email, fullName = fullName)
+        )
     }
 }
