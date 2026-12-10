@@ -1,0 +1,35 @@
+package com.studyspark.common.exception
+
+import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.MethodArgumentNotValidException
+import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.RestControllerAdvice
+
+@RestControllerAdvice
+class GlobalExceptionHandler {
+
+    @ExceptionHandler(EmailAlreadyExistsException::class)
+    fun handleEmailExists(ex: EmailAlreadyExistsException): ResponseEntity<ErrorResponse>{
+        val body = ErrorResponse(
+            status = HttpStatus.CONFLICT.value(),
+            error = "Conflict",
+            message = ex.message ?: "Email already exists"
+        )
+
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body)
+    }
+
+    @ExceptionHandler(MethodArgumentNotValidException::class)
+    fun handleValidation(ex: MethodArgumentNotValidException): ResponseEntity<ErrorResponse>{
+        val fieldErrors = ex.bindingResult.fieldErrors.associate { it.field to (it.defaultMessage ?: "Invalid value") }
+
+        val body = ErrorResponse(
+            status = HttpStatus.BAD_REQUEST.value(),
+            error= "Bad Request",
+            message = "Validation failed",
+            fieldErrors = fieldErrors
+        )
+        return ResponseEntity.badRequest().body(body)
+    }
+}
