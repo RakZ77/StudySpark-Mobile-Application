@@ -1,6 +1,9 @@
 package com.studyspark.user.service
 
+import com.studyspark.auth.service.RefreshTokenService
 import com.studyspark.common.exception.ResourceNotFoundException
+import com.studyspark.common.exception.WrongPasswordException
+import com.studyspark.user.dto.ChangePasswordRequest
 import com.studyspark.user.dto.CurrentUserResponse
 import com.studyspark.user.dto.UpdateProfileRequest
 import com.studyspark.user.dto.UpdateSettingsRequest
@@ -11,6 +14,7 @@ import com.studyspark.user.entity.UserSettingsEntity
 import com.studyspark.user.repository.UserProfileRepository
 import com.studyspark.user.repository.UserRepository
 import com.studyspark.user.repository.UserSettingsRepository
+import org.springframework.security.crypto.password.PasswordEncoder
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
@@ -19,7 +23,9 @@ import java.util.UUID
 class UserService(
     private val userRepository: UserRepository,
     private val userProfileRepository: UserProfileRepository,
-    private val userSettingsRepository: UserSettingsRepository
+    private val userSettingsRepository: UserSettingsRepository,
+    private val passwordEncoder: PasswordEncoder,
+    private val refreshTokenService: RefreshTokenService
 ) {
 
     @Transactional(readOnly = true)
@@ -49,6 +55,22 @@ class UserService(
         userSettingsRepository.save(settings)
 
         return toResponse(user, findProfile(userId), settings)
+    }
+
+    @Transactional
+    fun changePassword(userId: UUID, request: ChangePasswordRequest) {
+        val user = findUser(userId)
+
+        if (!passwordEncoder.matches(request.currentPassword, user.passwordHash)) {
+            throw WrongPasswordException()
+        }
+
+        user.passwordHash = requireNotNull(passwordEncoder.encode(request.newPassword)) {
+            "Password encoding failed"
+        }
+        userRepository.save(user)
+
+        refreshTokenService.revokeAllForUser(userId)
     }
 
     private fun findUser(userId: UUID): UserEntity =

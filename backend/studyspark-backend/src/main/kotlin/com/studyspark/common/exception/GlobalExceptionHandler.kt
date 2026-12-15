@@ -5,6 +5,7 @@ import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 
 @RestControllerAdvice
 class GlobalExceptionHandler {
@@ -61,5 +62,15 @@ class GlobalExceptionHandler {
             message = ex.message ?: "Invalid token or refresh token expired",
         )
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body)
+    }
+
+    @ExceptionHandler(WrongPasswordException::class)
+    fun handleWrongPassword(ex: WrongPasswordException): ResponseEntity<ErrorResponse> {
+        val body = ErrorResponse(
+            status = HttpStatus.BAD_REQUEST.value(),
+            error = "Bad Request",
+            message = ex.message ?: "Current password is incorrect"
+        )
+        return ResponseEntity.badRequest().body(body)
     }
 }

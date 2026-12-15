@@ -64,4 +64,8 @@ class RefreshTokenService(
             revoke(stored)
         }
     }
+
+    fun revokeAllForUser(userId: UUID) {
+        refreshTokenRepository.revokeAllActiveByUserId(userId, OffsetDateTime.now())
+    }
 }
