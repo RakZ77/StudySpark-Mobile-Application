@@ -73,4 +73,14 @@ class GlobalExceptionHandler {
         )
         return ResponseEntity.badRequest().body(body)
     }
+
+    @ExceptionHandler(FolderNameAlreadyExistsException::class)
+    fun handleFolderNameExists(ex: FolderNameAlreadyExistsException): ResponseEntity<ErrorResponse> {
+        val body = ErrorResponse(
+            status = HttpStatus.CONFLICT.value(),
+            error = "Conflict",
+            message = ex.message ?: "Folder name already exists"
+        )
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body)
+    }
 }

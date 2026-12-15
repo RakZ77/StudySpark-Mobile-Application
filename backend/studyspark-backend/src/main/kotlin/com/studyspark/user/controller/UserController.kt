@@ -1,5 +1,6 @@
 package com.studyspark.user.controller
 
+import com.studyspark.common.userId
 import com.studyspark.user.dto.ChangePasswordRequest
 import com.studyspark.user.dto.CurrentUserResponse
 import com.studyspark.user.dto.UpdateProfileRequest
@@ -11,7 +12,6 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.security.oauth2.jwt.Jwt
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PatchMapping
-import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.PutMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestMapping
@@ -51,5 +51,3 @@ class UserController(
         return ResponseEntity.noContent().build()
     }
 }
-
-private fun Jwt.userId(): UUID = UUID.fromString(this.subject)
