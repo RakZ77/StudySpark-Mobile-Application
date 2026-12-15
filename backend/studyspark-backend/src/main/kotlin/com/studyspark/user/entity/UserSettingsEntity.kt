@@ -16,7 +16,7 @@ class UserSettingsEntity(
     var dailyStudyGoal: Int = 60,
 
     @Column(name = "notifications_enabled", nullable = false)
-    var notificationEnabled: Boolean = true,
+    var notificationsEnabled : Boolean = true,
 
     @Column(name = "theme", nullable = false, length = 20)
     var theme: String = "system"

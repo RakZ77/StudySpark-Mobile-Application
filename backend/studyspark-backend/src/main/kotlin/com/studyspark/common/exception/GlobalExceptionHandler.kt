@@ -42,4 +42,24 @@ class GlobalExceptionHandler {
         )
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body)
     }
+
+    @ExceptionHandler(ResourceNotFoundException::class)
+    fun handleNotFound(ex: ResourceNotFoundException): ResponseEntity<ErrorResponse>{
+        val body = ErrorResponse(
+            status = HttpStatus.NOT_FOUND.value(),
+            error = "Not found",
+            message = ex.message ?: "Resource not found"
+        )
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body)
+    }
+
+    @ExceptionHandler(InvalidTokenException::class)
+    fun handleInvalidToken(ex: InvalidTokenException): ResponseEntity<ErrorResponse>{
+        val body = ErrorResponse(
+            status = HttpStatus.UNAUTHORIZED.value(),
+            error = "Unauthorized",
+            message = ex.message ?: "Invalid token or refresh token expired",
+        )
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(body)
+    }
 }

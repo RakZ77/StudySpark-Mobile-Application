@@ -2,9 +2,11 @@ package com.studyspark.auth.service
 
 import com.studyspark.auth.dto.AuthResponse
 import com.studyspark.auth.dto.LoginRequest
+import com.studyspark.auth.dto.RefreshTokenRequest
 import com.studyspark.auth.dto.RegisterRequest
 import com.studyspark.common.exception.EmailAlreadyExistsException
 import com.studyspark.common.exception.InvalidCredentialsException
+import com.studyspark.common.exception.InvalidTokenException
 import com.studyspark.security.JwtProperties
 import com.studyspark.security.JwtService
 import com.studyspark.user.dto.UserResponse
@@ -50,6 +52,7 @@ class AuthService(
         return UserResponse(id = userId, email = user.email, fullName = fullName)
     }
 
+    @Transactional
     fun login(request: LoginRequest): AuthResponse {
         val email = request.email.trim().lowercase()
 
@@ -59,8 +62,26 @@ class AuthService(
             throw InvalidCredentialsException()
         }
 
+        return buildAuthResponse(user)
+    }
+
+    @Transactional
+    fun refresh(request: RefreshTokenRequest): AuthResponse {
+        val stored = refreshTokenService.validate(request.refreshToken)
+        val user = userRepository.findById(stored.userId).orElseThrow{ InvalidTokenException() }
+
+        refreshTokenService.revoke(stored)
+        return buildAuthResponse(user)
+    }
+
+    @Transactional
+    fun logout(request: RefreshTokenRequest) {
+        refreshTokenService.revokedIfActive(request.refreshToken)
+    }
+
+    private fun buildAuthResponse(user: UserEntity): AuthResponse {
         val userId = requireNotNull(user.id)
-        val fullName = userProfileRepository.findUserById(userId)?.fullName
+        val fullName = userProfileRepository.findByUserId(userId)?.fullName
 
         return AuthResponse(
             accessToken = jwtService.generateAccessToken(userId, user.email),
