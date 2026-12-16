@@ -3,6 +3,7 @@ package com.studyspark.material.controller
 import com.studyspark.common.userId
 import com.studyspark.material.dto.MaterialResponse
 import com.studyspark.material.service.MaterialService
+import org.apache.catalina.loader.ResourceEntry
 import org.springframework.http.HttpStatus
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
@@ -15,6 +16,11 @@ import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 import org.springframework.web.multipart.MultipartFile
 import java.util.UUID
+import org.springframework.core.io.Resource
+import org.springframework.http.ContentDisposition
+import org.springframework.http.HttpHeaders
+import org.springframework.web.bind.annotation.DeleteMapping
+import java.nio.charset.StandardCharsets
 
 @RestController
 class MaterialController(
@@ -44,4 +50,30 @@ class MaterialController(
         @PathVariable id: UUID
     ): MaterialResponse =
         materialService.getMaterial(jwt.userId(), id)
+
+    @GetMapping("/api/materials/{id}/file")
+    fun downloadFile(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable id: UUID
+    ): ResponseEntity<Resource> {
+        val file = materialService.getMaterialFile(jwt.userId(), id)
+
+        val disposition = ContentDisposition.inline()
+            .filename(file.fileName, StandardCharsets.UTF_8)
+            .build()
+
+        return ResponseEntity.ok()
+            .contentType(MediaType.parseMediaType(file.mimeType))
+            .header(HttpHeaders.CONTENT_DISPOSITION, disposition.toString())
+            .body(file.resource)
+    }
+
+    @DeleteMapping("/api/materials/{id}")
+    fun deleteMaterial(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable id: UUID
+    ): ResponseEntity<Void> {
+        materialService.deleteMaterial(jwt.userId(), id)
+        return ResponseEntity.noContent().build()
+    }
 }

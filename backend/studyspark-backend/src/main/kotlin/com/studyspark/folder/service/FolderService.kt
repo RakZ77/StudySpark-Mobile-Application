@@ -2,17 +2,21 @@ package com.studyspark.folder.service
 
 import com.studyspark.common.exception.FolderNameAlreadyExistsException
 import com.studyspark.common.exception.ResourceNotFoundException
+import com.studyspark.common.storage.FileStorageService
 import com.studyspark.folder.dto.FolderRequest
 import com.studyspark.folder.dto.FolderResponse
 import com.studyspark.folder.entity.FolderEntity
 import com.studyspark.folder.repository.FolderRepository
+import com.studyspark.material.repository.StudyMaterialRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
 
 @Service
 class FolderService(
-    private val folderRepository: FolderRepository
+    private val folderRepository: FolderRepository,
+    private val materialRepository: StudyMaterialRepository,
+    private val fileStorageService: FileStorageService
 ) {
 
     @Transactional
@@ -51,7 +55,13 @@ class FolderService(
 
     @Transactional
     fun deleteFolder(userId: UUID, folderId: UUID) {
-        folderRepository.delete(findOwnedFolder(userId, folderId))
+        val folder = findOwnedFolder(userId, folderId)
+
+        // Collect the file paths BEFORE deleting: the database cascade removes the material rows.
+        val storagePaths = materialRepository.findStoragePathsByFolderIdAndUserId(folderId, userId)
+
+        folderRepository.delete(folder)
+        fileStorageService.deleteAfterCommit(storagePaths)
     }
 
     private fun findOwnedFolder(userId: UUID, folderId: UUID): FolderEntity =

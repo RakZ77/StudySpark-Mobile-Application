@@ -7,6 +7,7 @@ import com.studyspark.folder.repository.FolderRepository
 import com.studyspark.material.dto.MaterialResponse
 import com.studyspark.material.entity.StudyMaterialEntity
 import com.studyspark.material.repository.StudyMaterialRepository
+import org.springframework.core.io.FileSystemResource
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.multipart.MultipartFile
@@ -77,6 +78,32 @@ class MaterialService(
     fun getMaterial(userId: UUID, materialId: UUID): MaterialResponse =
         findOwnedMaterial(userId, materialId).toResponse()
 
+    @Transactional(readOnly = true)
+    fun getMaterialFile(userId: UUID, materialId: UUID): MaterialFile {
+        val material = findOwnedMaterial(userId, materialId)
+        val storagePath = material.storagePath
+            ?: throw ResourceNotFoundException("This material has no file")
+
+        val resource = FileSystemResource(fileStorageService.resolve(storagePath))
+        if (!resource.exists()) {
+            throw ResourceNotFoundException("File not found")
+        }
+
+        return MaterialFile(
+            resource = resource,
+            mimeType = material.mimeType ?: "application/octet-stream",
+            fileName = material.originalFileName ?: "material"
+        )
+    }
+
+
+    fun deleteMaterial(userId: UUID, materialId: UUID){
+        val material = findOwnedMaterial(userId, materialId)
+
+        materialRepository.delete(material)
+        material.storagePath?.let { fileStorageService.deleteAfterCommit(listOf(it)) }
+    }
+
     private fun requireOwnedFolder(userId: UUID, folderId: UUID) {
         folderRepository.findByIdAndUserId(folderId, userId)
             ?: throw ResourceNotFoundException("Folder not found")
@@ -99,4 +126,5 @@ class MaterialService(
         createdAt = requireNotNull(createdAt),
         updatedAt = requireNotNull(updatedAt)
     )
+
 }
