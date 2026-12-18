@@ -30,3 +30,8 @@ app:
     refresh-token-days: 30
   storage:
     upload-dir: ${UPLOAD_DIR:${user.home}/studyspark-uploads}
+  gemini:
+    api-key: ${GEMINI_API_KEY}
+    base-url: https://generativelanguage.googleapis.com/v1beta
+    model: gemini-3.8-flash
+    timeout-seconds: 120

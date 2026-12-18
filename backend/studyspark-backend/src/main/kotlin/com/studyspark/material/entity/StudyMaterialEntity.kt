@@ -38,7 +38,10 @@ class StudyMaterialEntity(
     var processingStatus: String = "uploaded",
 
     @Column(name = "extraction_status", nullable = false, length = 30)
-    var extractionStatus: String = "pending"
+    var extractionStatus: String = "pending",
+
+    @Column(name = "extracted_text", columnDefinition = "text")
+    var extractedText: String? = null,
 ) {
 
     @Id

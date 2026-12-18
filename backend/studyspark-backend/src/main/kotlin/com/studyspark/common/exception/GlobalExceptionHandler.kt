@@ -104,4 +104,14 @@ class GlobalExceptionHandler {
         )
         return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE).body(body)
     }
+
+    @ExceptionHandler(AiServiceException::class)
+    fun handleAiService(ex: AiServiceException): ResponseEntity<ErrorResponse> {
+        val body = ErrorResponse(
+            status = HttpStatus.BAD_GATEWAY.value(),
+            error = "Bad Gateway",
+            message = ex.message ?: "The AI service failed"
+        )
+        return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(body)
+    }
 }

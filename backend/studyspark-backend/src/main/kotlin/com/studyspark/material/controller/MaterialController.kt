@@ -2,6 +2,8 @@ package com.studyspark.material.controller
 
 import com.studyspark.common.userId
 import com.studyspark.material.dto.MaterialResponse
+import com.studyspark.material.dto.MaterialTextResponse
+import com.studyspark.material.service.ExtractionService
 import com.studyspark.material.service.MaterialService
 import org.apache.catalina.loader.ResourceEntry
 import org.springframework.http.HttpStatus
@@ -24,7 +26,8 @@ import java.nio.charset.StandardCharsets
 
 @RestController
 class MaterialController(
-    private val materialService: MaterialService
+    private val materialService: MaterialService,
+    private val extractionService: ExtractionService
 ) {
 
     @PostMapping("/api/folders/{folderId}/materials", consumes = [MediaType.MULTIPART_FORM_DATA_VALUE])
@@ -76,4 +79,18 @@ class MaterialController(
         materialService.deleteMaterial(jwt.userId(), id)
         return ResponseEntity.noContent().build()
     }
+
+    @PostMapping("/api/materials/{id}/extract")
+    fun extractText(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable id: UUID
+    ): MaterialTextResponse =
+        extractionService.extractWithGemini(jwt.userId(), id)
+
+    @GetMapping("/api/materials/{id}/text")
+    fun getText(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable id: UUID
+    ): MaterialTextResponse =
+        extractionService.getText(jwt.userId(), id)
 }
