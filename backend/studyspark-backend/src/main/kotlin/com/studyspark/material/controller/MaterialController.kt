@@ -85,7 +85,7 @@ class MaterialController(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable id: UUID
     ): MaterialTextResponse =
-        extractionService.extractWithGemini(jwt.userId(), id)
+        extractionService.extract(jwt.userId(), id)
 
     @GetMapping("/api/materials/{id}/text")
     fun getText(

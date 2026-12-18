@@ -42,6 +42,8 @@ dependencies {
 	implementation("tools.jackson.module:jackson-module-kotlin")
 
 	implementation("org.springframework.boot:spring-boot-starter-oauth2-resource-server")
+	// PDF text extraction
+	implementation("org.apache.pdfbox:pdfbox:3.0.8")
 }
 
 kotlin {

@@ -11,7 +11,8 @@ data class GeminiResponse(
 @JsonIgnoreProperties(ignoreUnknown = true)
 data class GeminiCandidate(
     val content: GeminiContent? = null,
-    val finishReason: String? = null
+    val finishReason: String? = null,
+    val safetyRatings: List<GeminiSafetyRating>? = null
 )
 
 @JsonIgnoreProperties(ignoreUnknown = true)
@@ -29,3 +30,11 @@ data class GeminiPart(
 data class GeminiPromptFeedback(
     val blockReason: String? = null
 )
+
+@JsonIgnoreProperties(ignoreUnknown = true)
+data class GeminiSafetyRating(
+    val category: String? = null,
+    val probability: String? = null,
+    val blocked: Boolean? = null
+)
+

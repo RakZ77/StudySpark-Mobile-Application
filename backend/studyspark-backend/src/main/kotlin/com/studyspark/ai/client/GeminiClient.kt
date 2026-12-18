@@ -74,9 +74,20 @@ class GeminiClient(
             ?.trim()
 
         if (text.isNullOrEmpty()) {
-            val reason = response?.promptFeedback?.blockReason
-                ?: response?.candidates?.firstOrNull()?.finishReason
-            throw AiServiceException("The AI service returned no text" + (reason?.let { " ($it)" } ?: ""))
+            val candidate = response?.candidates?.firstOrNull()
+            val reason = response?.promptFeedback?.blockReason ?: candidate?.finishReason
+            val ratings = candidate?.safetyRatings?.joinToString {
+                "${it.category}=${it.probability}" + if (it.blocked == true) " (blocked)" else ""
+            }
+            log.warn("Gemini returned no text. reason={}, safetyRatings={}", reason, ratings)
+
+            throw AiServiceException(
+                if (reason == "SAFETY") {
+                    "The AI service declined to read this document because of its safety filters"
+                } else {
+                    "The AI service returned no text" + (reason?.let { " ($it)" } ?: "")
+                }
+            )
         }
         return text
     }

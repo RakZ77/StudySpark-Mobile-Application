@@ -7,5 +7,6 @@ data class GeminiProperties(
     val apiKey: String,
     val baseUrl: String,
     val model: String,
-    val timeoutSeconds: Long
+    val timeoutSeconds: Long,
+    val safetyThreshold: String
 )
