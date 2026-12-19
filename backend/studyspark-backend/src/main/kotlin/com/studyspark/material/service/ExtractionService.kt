@@ -3,13 +3,16 @@ package com.studyspark.material.service
 import com.studyspark.ai.client.GeminiClient
 import com.studyspark.common.exception.AiServiceException
 import com.studyspark.common.exception.BadRequestException
+import com.studyspark.common.exception.ConflictException
 import com.studyspark.common.exception.ResourceNotFoundException
 import com.studyspark.common.storage.FileStorageService
 import com.studyspark.material.dto.MaterialTextResponse
 import com.studyspark.material.entity.StudyMaterialEntity
 import com.studyspark.material.repository.StudyMaterialRepository
 import org.slf4j.LoggerFactory
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Transactional
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.UUID
@@ -22,10 +25,27 @@ class ExtractionService(
     private val materialRepository: StudyMaterialRepository,
     private val fileStorageService: FileStorageService,
     private val geminiClient: GeminiClient,
-    private val pdfTextExtractor: PdfTextExtractor
+    private val pdfTextExtractor: PdfTextExtractor,
+    private val eventPublisher: ApplicationEventPublisher
 ) {
 
     private val log = LoggerFactory.getLogger(ExtractionService::class.java)
+
+    /** Queues an extraction and returns straight away; the work happens in the background. */
+    @Transactional
+    fun requestExtraction(userId: UUID, materialId: UUID): MaterialTextResponse {
+        val material = findOwnedMaterial(userId, materialId)
+
+        if (material.extractionStatus == "processing") {
+            throw ConflictException("Extraction is already in progress")
+        }
+
+        material.extractionStatus = "pending"
+        materialRepository.saveAndFlush(material)
+
+        eventPublisher.publishEvent(ExtractionRequestedEvent(userId, materialId))
+        return material.toTextResponse()
+    }
 
     // Deliberately NOT @Transactional: the Gemini call can take many seconds, and we must not
     // hold a database transaction open while waiting for an external service.
@@ -51,11 +71,11 @@ class ExtractionService(
             material.extractionStatus = "completed"
         } catch (ex: Exception) {
             material.extractionStatus = "failed"
-            materialRepository.saveAndFlush(material)
+            saveIfStillExists(material)
             throw ex
         }
 
-        materialRepository.saveAndFlush(material)
+        saveIfStillExists(material)
         return material.toTextResponse()
     }
 
@@ -66,9 +86,24 @@ class ExtractionService(
     private fun readText(materialId: UUID, materialType: String, mimeType: String, path: Path): String {
         if (materialType == "pdf") {
             val pdf = pdfTextExtractor.extract(path)
-            if (pdf != null && hasUsableText(pdf)) {
-                log.info("Material {}: text extracted with PDFBox ({} pages)", materialId, pdf.pageCount)
-                return pdf.text
+            if (pdf == null) {
+                log.info("Material {}: PDFBox could not read this PDF", materialId)
+            } else {
+                val visible = pdf.text.count { !it.isWhitespace() }
+                log.info(
+                    "Material {}: PDFBox read {} pages, {} visible chars ({} per page), nul={}, replacement={}, khmer={}",
+                    materialId,
+                    pdf.pageCount,
+                    visible,
+                    if (pdf.pageCount > 0) visible / pdf.pageCount else 0,
+                    pdf.text.count { it == '\u0000' },
+                    pdf.text.count { it == '\uFFFD' },
+                    pdf.text.count { it.code in 0x1780..0x17FF }
+                )
+                if (hasUsableText(pdf)) {
+                    log.info("Material {}: text extracted with PDFBox", materialId)
+                    return pdf.text
+                }
             }
         }
 
@@ -99,4 +134,12 @@ class ExtractionService(
         extractionStatus = extractionStatus,
         extractedText = extractedText
     )
+
+    // The user may delete the material while the background task runs. Saving then would re-create the row.
+    private fun saveIfStillExists(material: StudyMaterialEntity) {
+        if (!materialRepository.existsById(requireNotNull(material.id))) {
+            throw ResourceNotFoundException("Material was deleted during extraction")
+        }
+        materialRepository.saveAndFlush(material)
+    }
 }

@@ -81,11 +81,12 @@ class MaterialController(
     }
 
     @PostMapping("/api/materials/{id}/extract")
-    fun extractText(
+    fun requestExtraction(
         @AuthenticationPrincipal jwt: Jwt,
         @PathVariable id: UUID
-    ): MaterialTextResponse =
-        extractionService.extract(jwt.userId(), id)
+    ): ResponseEntity<MaterialTextResponse> =
+        ResponseEntity.status(HttpStatus.ACCEPTED)
+            .body(extractionService.requestExtraction(jwt.userId(), id))
 
     @GetMapping("/api/materials/{id}/text")
     fun getText(

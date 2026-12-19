@@ -35,4 +35,3 @@ app:
     base-url: https://generativelanguage.googleapis.com/v1beta
     model: gemini-3.8-flash
     timeout-seconds: 120
-    safety-threshold: BLOCK_ONLY_HIGH

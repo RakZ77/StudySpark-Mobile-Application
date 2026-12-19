@@ -2,6 +2,7 @@ package com.studyspark.material.repository
 
 import com.studyspark.material.entity.StudyMaterialEntity
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
 import java.util.UUID
@@ -18,4 +19,8 @@ interface StudyMaterialRepository : JpaRepository<StudyMaterialEntity, UUID> {
         @Param("folderId") folderId: UUID,
         @Param("userId") userId: UUID
     ): List<String>
+
+    @Modifying
+    @Query("update StudyMaterialEntity m set m.extractionStatus = 'failed' where m.extractionStatus = 'processing'")
+    fun markProcessingAsFailed(): Int
 }

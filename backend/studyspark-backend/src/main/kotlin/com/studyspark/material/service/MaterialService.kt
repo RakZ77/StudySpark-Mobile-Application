@@ -7,6 +7,7 @@ import com.studyspark.folder.repository.FolderRepository
 import com.studyspark.material.dto.MaterialResponse
 import com.studyspark.material.entity.StudyMaterialEntity
 import com.studyspark.material.repository.StudyMaterialRepository
+import org.springframework.context.ApplicationEventPublisher
 import org.springframework.core.io.FileSystemResource
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -17,7 +18,8 @@ import java.util.UUID
 class MaterialService(
     private val materialRepository: StudyMaterialRepository,
     private val folderRepository: FolderRepository,
-    private val fileStorageService: FileStorageService
+    private val fileStorageService: FileStorageService,
+    private val eventPublisher: ApplicationEventPublisher
 ) {
 
     @Transactional
@@ -60,6 +62,7 @@ class MaterialService(
                     fileSizeBytes = file.size
                 )
             )
+            eventPublisher.publishEvent(ExtractionRequestedEvent(userId, requireNotNull(material.id)))
             return material.toResponse()
         } catch (ex: RuntimeException) {
             fileStorageService.delete(storagePath)

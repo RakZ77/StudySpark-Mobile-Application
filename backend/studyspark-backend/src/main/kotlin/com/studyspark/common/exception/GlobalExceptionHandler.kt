@@ -114,4 +114,14 @@ class GlobalExceptionHandler {
         )
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(body)
     }
+
+    @ExceptionHandler(ConflictException::class)
+    fun handleConflict(ex: ConflictException): ResponseEntity<ErrorResponse> {
+        val body = ErrorResponse(
+            status = HttpStatus.CONFLICT.value(),
+            error = "Conflict",
+            message = ex.message ?: "Conflict"
+        )
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(body)
+    }
 }
