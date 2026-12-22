@@ -39,17 +39,19 @@ class GeminiClient(
         )
         .build()
 
-    /** Sends the file to Gemini and returns the text it read from it. */
-    fun extractText(fileBytes: ByteArray, mimeType: String): String {
-        val body = mapOf(
-            "contents" to listOf(
-                mapOf(
-                    "parts" to listOf(
-                        mapOf("text" to EXTRACTION_PROMPT),
-                        mapOf(
-                            "inline_data" to mapOf(
-                                "mime_type" to mimeType,
-                                "data" to Base64.getEncoder().encodeToString(fileBytes)
+    /** Sends a file (PDF or image) to Gemini and returns the text it read from it. */
+    fun extractText(fileBytes: ByteArray, mimeType: String): String =
+        requestText(
+            mapOf(
+                "contents" to listOf(
+                    mapOf(
+                        "parts" to listOf(
+                            mapOf("text" to EXTRACTION_PROMPT),
+                            mapOf(
+                                "inline_data" to mapOf(
+                                    "mime_type" to mimeType,
+                                    "data" to Base64.getEncoder().encodeToString(fileBytes)
+                                )
                             )
                         )
                     )
@@ -57,19 +59,48 @@ class GeminiClient(
             )
         )
 
-        val rawResponse = sendWithRetry(body)
+    /** Asks Gemini to answer a text prompt, following the rules in [systemInstruction]. */
+    fun generateText(systemInstruction: String, prompt: String): String =
+        requestText(
+            mapOf(
+                "system_instruction" to mapOf(
+                    "parts" to listOf(mapOf("text" to systemInstruction))
+                ),
+                "contents" to listOf(
+                    mapOf(
+                        "role" to "user",
+                        "parts" to listOf(mapOf("text" to prompt))
+                    )
+                )
+            )
+        )
 
+    private fun requestText(body: Map<String, Any>): String {
+        val primary = properties.model
+        val fallback = properties.fallbackModel?.takeIf { it.isNotBlank() && it != primary }
+
+        return try {
+            requestTextWith(primary, body)
+        } catch (ex: AiServiceException) {
+            if (!ex.retryable || fallback == null) throw ex
+            log.warn("Model {} is unavailable, trying fallback model {}", primary, fallback)
+            requestTextWith(fallback, body)
+        }
+    }
+
+    private fun requestTextWith(model: String, body: Map<String, Any>): String {
+        val rawResponse = sendWithRetry(model, body)
         val response = parseResponse(rawResponse.body, rawResponse.headers.contentType)
 
-        val text = response?.candidates?.firstOrNull()?.content?.parts
+        val text = response.candidates?.firstOrNull()?.content?.parts
             ?.filter { it.thought != true }
             ?.mapNotNull { it.text }
             ?.joinToString("")
             ?.trim()
 
         if (text.isNullOrEmpty()) {
-            val candidate = response?.candidates?.firstOrNull()
-            val reason = response?.promptFeedback?.blockReason ?: candidate?.finishReason
+            val candidate = response.candidates?.firstOrNull()
+            val reason = response.promptFeedback?.blockReason ?: candidate?.finishReason
             val ratings = candidate?.safetyRatings?.joinToString {
                 "${it.category}=${it.probability}" + if (it.blocked == true) " (blocked)" else ""
             }
@@ -83,7 +114,47 @@ class GeminiClient(
                 }
             )
         }
+
+        log.info("Gemini answered using model {}", model)
         return text
+    }
+
+    private fun sendWithRetry(model: String, body: Map<String, Any>): ResponseEntity<String> {
+        var attempt = 1
+        while (true) {
+            try {
+                return restClient.post()
+                    .uri("/models/{model}:generateContent", model)
+                    .header("x-goog-api-key", properties.apiKey)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(body)
+                    .retrieve()
+                    .toEntity(String::class.java)
+            } catch (ex: RestClientResponseException) {
+                val status = ex.statusCode.value()
+                val retryable = status in RETRYABLE_STATUSES
+                log.warn(
+                    "Gemini request to {} failed with HTTP {} (attempt {}/{}): {}",
+                    model, status, attempt, MAX_ATTEMPTS, ex.responseBodyAsString.take(300)
+                )
+                if (!retryable || attempt == MAX_ATTEMPTS) {
+                    throw AiServiceException("The AI service returned an error (HTTP $status)", retryable)
+                }
+            } catch (ex: ResourceAccessException) {
+                log.warn("Could not reach Gemini (attempt {}/{}): {}", attempt, MAX_ATTEMPTS, ex.message)
+                if (attempt == MAX_ATTEMPTS) {
+                    throw AiServiceException("Could not reach the AI service", retryable = true)
+                }
+            }
+
+            try {
+                Thread.sleep(attempt * 2000L)
+            } catch (ex: InterruptedException) {
+                Thread.currentThread().interrupt()
+                throw AiServiceException("The request was interrupted")
+            }
+            attempt++
+        }
     }
 
     private fun parseResponse(raw: String?, contentType: MediaType?): GeminiResponse {
@@ -95,49 +166,8 @@ class GeminiClient(
         return try {
             jsonMapper.readValue(raw, GeminiResponse::class.java)
         } catch (ex: Exception) {
-            // Temporary diagnostic: remove the 'Start' part once this is understood, because it can contain document text.
-            log.warn(
-                "Could not parse Gemini response (content type: {}, {} chars). Start: {}",
-                contentType, raw.length, raw.take(200)
-            )
+            log.warn("Could not parse Gemini response (content type: {}, {} chars)", contentType, raw.length)
             throw AiServiceException("The AI service returned a response we could not read")
-        }
-    }
-
-    private fun sendWithRetry(body: Map<String, Any>): ResponseEntity<String> {
-        var attempt = 1
-        while (true) {
-            try {
-                return restClient.post()
-                    .uri("/models/{model}:generateContent", properties.model)
-                    .header("x-goog-api-key", properties.apiKey)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body(body)
-                    .retrieve()
-                    .toEntity(String::class.java)
-            } catch (ex: RestClientResponseException) {
-                val status = ex.statusCode.value()
-                log.warn(
-                    "Gemini request failed with HTTP {} (attempt {}/{}): {}",
-                    status, attempt, MAX_ATTEMPTS, ex.responseBodyAsString.take(300)
-                )
-                if (status !in RETRYABLE_STATUSES || attempt == MAX_ATTEMPTS) {
-                    throw AiServiceException("The AI service returned an error (HTTP $status)")
-                }
-            } catch (ex: ResourceAccessException) {
-                log.warn("Could not reach Gemini (attempt {}/{}): {}", attempt, MAX_ATTEMPTS, ex.message)
-                if (attempt == MAX_ATTEMPTS) {
-                    throw AiServiceException("Could not reach the AI service")
-                }
-            }
-
-            try {
-                Thread.sleep(attempt * 2000L) // waits 2 s, then 4 s
-            } catch (ex: InterruptedException) {
-                Thread.currentThread().interrupt()
-                throw AiServiceException("Extraction was interrupted")
-            }
-            attempt++
         }
     }
 }
