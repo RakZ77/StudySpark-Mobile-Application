@@ -5,17 +5,12 @@ import com.studyspark.ai.dto.SummaryRequest
 import com.studyspark.ai.dto.SummaryResponse
 import com.studyspark.ai.entity.SummaryEntity
 import com.studyspark.ai.repository.SummaryRepository
-import com.studyspark.common.exception.BadRequestException
-import com.studyspark.common.exception.ConflictException
 import com.studyspark.common.exception.ResourceNotFoundException
 import com.studyspark.material.entity.StudyMaterialEntity
 import com.studyspark.material.repository.StudyMaterialRepository
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.util.UUID
-
-/** Longer materials are rejected for now; splitting very long texts into chunks is a later improvement. */
-private const val MAX_SUMMARY_CHARS = 200_000
 
 private const val SYSTEM_PROMPT =
     "You are a study assistant that summarizes a student's study material. " +
@@ -29,13 +24,14 @@ private const val SYSTEM_PROMPT =
 class SummaryService(
     private val summaryRepository: SummaryRepository,
     private val materialRepository: StudyMaterialRepository,
-    private val geminiClient: GeminiClient
+    private val geminiClient: GeminiClient,
+    private val materialTextReader: MaterialTextReader
 ) {
 
     // Deliberately NOT @Transactional: the Gemini call can take many seconds.
     fun generateSummary(userId: UUID, materialId: UUID, request: SummaryRequest): SummaryResponse {
         val material = findOwnedMaterial(userId, materialId)
-        val text = readableText(material)
+        val text = materialTextReader.readableText(material)
 
         val type = request.type ?: "standard"
         val language = request.language ?: detectLanguage(text)
@@ -85,21 +81,6 @@ class SummaryService(
         materialRepository.findByIdAndUserId(materialId, userId)
             ?: throw ResourceNotFoundException("Material not found")
 
-    private fun readableText(material: StudyMaterialEntity): String {
-        when (material.extractionStatus) {
-            "pending", "processing" -> throw ConflictException("Text extraction is not finished yet")
-            "failed" -> throw BadRequestException("Text extraction failed for this material. Retry the extraction first")
-        }
-
-        val text = material.extractedText
-        if (text.isNullOrBlank()) {
-            throw BadRequestException("No readable text was found in this material")
-        }
-        if (text.length > MAX_SUMMARY_CHARS) {
-            throw BadRequestException("This material is too long to summarize at once")
-        }
-        return text
-    }
 
     private fun buildPrompt(text: String, type: String, languageOverride: String?): String {
         val format = when (type) {

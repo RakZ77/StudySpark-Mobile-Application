@@ -21,6 +21,11 @@ private const val EXTRACTION_PROMPT =
 private const val MAX_ATTEMPTS = 3
 private val RETRYABLE_STATUSES = setOf(429, 500, 502, 503, 504)
 
+data class ChatTurn(
+    val role: String, // "user" or "model"
+    val text: String
+)
+
 @Component
 class GeminiClient(
     private val properties: GeminiProperties,
@@ -72,6 +77,22 @@ class GeminiClient(
                         "parts" to listOf(mapOf("text" to prompt))
                     )
                 )
+            )
+        )
+
+    /** Continues a conversation: [turns] must alternate user/model and end with a user turn. */
+    fun chat(systemInstruction: String, turns: List<ChatTurn>): String =
+        requestText(
+            mapOf(
+                "system_instruction" to mapOf(
+                    "parts" to listOf(mapOf("text" to systemInstruction)),
+                ),
+                "contents" to turns.map { turn ->
+                    mapOf(
+                        "role" to turn.role,
+                        "parts" to listOf(mapOf("text" to turn.text))
+                    )
+                }
             )
         )
 
