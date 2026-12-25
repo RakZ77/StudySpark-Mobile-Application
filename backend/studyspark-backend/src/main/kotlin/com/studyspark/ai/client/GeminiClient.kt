@@ -2,14 +2,17 @@ package com.studyspark.ai.client
 
 import com.studyspark.common.exception.AiServiceException
 import org.slf4j.LoggerFactory
+import org.springframework.core.NestedExceptionUtils
 import org.springframework.http.MediaType
 import org.springframework.http.ResponseEntity
 import org.springframework.http.client.SimpleClientHttpRequestFactory
 import org.springframework.stereotype.Component
 import org.springframework.web.client.ResourceAccessException
 import org.springframework.web.client.RestClient
+import org.springframework.web.client.RestClientException
 import org.springframework.web.client.RestClientResponseException
 import tools.jackson.databind.json.JsonMapper
+import java.net.SocketTimeoutException
 import java.time.Duration
 import java.util.Base64
 
@@ -161,10 +164,17 @@ class GeminiClient(
                 if (!retryable || attempt == MAX_ATTEMPTS) {
                     throw AiServiceException("The AI service returned an error (HTTP $status)", retryable)
                 }
-            } catch (ex: ResourceAccessException) {
-                log.warn("Could not reach Gemini (attempt {}/{}): {}", attempt, MAX_ATTEMPTS, ex.message)
-                if (attempt == MAX_ATTEMPTS) {
-                    throw AiServiceException("Could not reach the AI service", retryable = true)
+            } catch (ex: RestClientException) {
+                // Connection problems, timeouts, and failures while reading the reply all end up here.
+                val cause = NestedExceptionUtils.getMostSpecificCause(ex)
+                log.warn(
+                    "Gemini request to {} failed (attempt {}/{}): {} [{}: {}]",
+                    model, attempt, MAX_ATTEMPTS, ex.message, cause.javaClass.simpleName, cause.message
+                )
+
+                // A timeout has already cost a long wait, so don't repeat it on the same model.
+                if (cause is SocketTimeoutException || attempt == MAX_ATTEMPTS) {
+                    throw AiServiceException("The AI service did not respond in time", retryable = true)
                 }
             }
 
