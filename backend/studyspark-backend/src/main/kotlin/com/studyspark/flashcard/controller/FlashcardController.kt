@@ -5,7 +5,11 @@ import com.studyspark.flashcard.dto.CardRequest
 import com.studyspark.flashcard.dto.CardResponse
 import com.studyspark.flashcard.dto.CreateDeckRequest
 import com.studyspark.flashcard.dto.DeckResponse
+import com.studyspark.flashcard.dto.GenerateFlashcardsRequest
+import com.studyspark.flashcard.dto.GeneratedDeckResponse
 import com.studyspark.flashcard.dto.UpdateDeckRequest
+import com.studyspark.flashcard.repository.FlashcardRepository
+import com.studyspark.flashcard.service.FlashcardGenerationService
 import com.studyspark.flashcard.service.FlashcardService
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
@@ -18,8 +22,9 @@ import java.util.UUID
 
 @RestController
 class FlashcardController(
-    private val flashcardService: FlashcardService
-) {
+    private val flashcardService: FlashcardService,
+    private val flashcardGenerationService: FlashcardGenerationService
+    ) {
 
     @PostMapping("/api/decks")
     fun createDeck(
@@ -79,4 +84,13 @@ class FlashcardController(
         return ResponseEntity.noContent().build()
     }
 
+    @PostMapping("/api/materials/{materialId}/flashcards/generate")
+    fun generateFlashcards(
+        @AuthenticationPrincipal jwt: Jwt,
+        @PathVariable materialId: UUID,
+        @Valid @RequestBody(required = false) request: GenerateFlashcardsRequest?
+    ): ResponseEntity<GeneratedDeckResponse> =
+        ResponseEntity.status(HttpStatus.CREATED).body(
+            flashcardGenerationService.generate(jwt.userId(), materialId, request ?: GenerateFlashcardsRequest())
+        )
 }

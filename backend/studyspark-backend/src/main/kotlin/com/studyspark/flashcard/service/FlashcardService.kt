@@ -126,23 +126,4 @@ class FlashcardService(
     private fun cleanDescription(description: String?): String? =
         description?.trim()?.takeIf { it.isNotEmpty() }
 
-    private fun FlashcardDeckEntity.toResponse(cardCount: Long) = DeckResponse(
-        id = requireNotNull(id),
-        materialId = materialId,
-        title = title,
-        description = description,
-        cardCount = cardCount,
-        createdAt = requireNotNull(createdAt),
-        updatedAt = requireNotNull(updatedAt)
-    )
-
-    private fun FlashcardEntity.toResponse() = CardResponse(
-        id = requireNotNull(id),
-        deckId = deckId,
-        question = question,
-        answer = answer,
-        position = position,
-        createdAt = requireNotNull(createdAt),
-        updatedAt = requireNotNull(updatedAt)
-    )
 }
