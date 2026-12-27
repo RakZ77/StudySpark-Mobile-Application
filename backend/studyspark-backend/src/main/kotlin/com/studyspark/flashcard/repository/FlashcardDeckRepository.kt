@@ -11,4 +11,6 @@ interface FlashcardDeckRepository : JpaRepository<FlashcardDeckEntity, UUID> {
     fun findAllByUserIdOrderByUpdatedAtDesc(userId: UUID): List<FlashcardDeckEntity>
 
     fun findAllByUserIdAndMaterialIdOrderByUpdatedAtDesc(userId: UUID, materialId: UUID): List<FlashcardDeckEntity>
+
+    fun countByUserId(userId: UUID): Long
 }

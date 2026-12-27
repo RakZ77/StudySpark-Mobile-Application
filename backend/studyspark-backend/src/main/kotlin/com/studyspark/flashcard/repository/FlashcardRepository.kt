@@ -32,4 +32,10 @@ interface FlashcardRepository : JpaRepository<FlashcardEntity, UUID> {
                 "where c.deckId in :deckIds group by c.deckId"
     )
     fun countByDeckIds(@Param("deckIds") deckIds: Collection<UUID>): List<DeckCardCount>
+
+    @Query(
+        "select count(c) from FlashcardEntity c " +
+                "where c.deckId in (select d.id from FlashcardDeckEntity d where d.userId = :userId)"
+    )
+    fun countByOwner(@Param("userId") userId: UUID): Long
 }

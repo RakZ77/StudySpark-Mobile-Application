@@ -23,4 +23,6 @@ interface StudyMaterialRepository : JpaRepository<StudyMaterialEntity, UUID> {
     @Modifying
     @Query("update StudyMaterialEntity m set m.extractionStatus = 'failed' where m.extractionStatus = 'processing'")
     fun markProcessingAsFailed(): Int
+
+    fun countByUserId(userId: UUID): Long
 }

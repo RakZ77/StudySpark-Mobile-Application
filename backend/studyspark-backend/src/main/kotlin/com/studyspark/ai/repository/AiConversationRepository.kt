@@ -11,4 +11,6 @@ interface AiConversationRepository : JpaRepository<AiConversationEntity, UUID> {
     fun findAllByUserIdOrderByUpdatedAtDesc(userId: UUID): List<AiConversationEntity>
 
     fun findAllByUserIdAndMaterialIdOrderByUpdatedAtDesc(userId: UUID, materialId: UUID): List<AiConversationEntity>
+
+    fun countByUserId(userId: UUID): Long
 }

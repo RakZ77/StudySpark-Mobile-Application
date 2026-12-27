@@ -16,4 +16,6 @@ interface SummaryRepository : JpaRepository<SummaryEntity, UUID> {
         summaryType: String,
         language: String
     ): SummaryEntity?
+
+    fun countByUserId(userId: UUID): Long
 }
