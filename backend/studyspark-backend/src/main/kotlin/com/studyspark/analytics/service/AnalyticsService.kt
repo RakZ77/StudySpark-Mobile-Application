@@ -5,7 +5,9 @@ import com.studyspark.ai.repository.SummaryRepository
 import com.studyspark.analytics.dto.AnalyticsOverviewResponse
 import com.studyspark.analytics.dto.ContentCountsResponse
 import com.studyspark.analytics.dto.DailyStudyResponse
+import com.studyspark.analytics.dto.MasteryResponse
 import com.studyspark.analytics.dto.MaterialStudyResponse
+import com.studyspark.analytics.repository.LearningProgressRepository
 import com.studyspark.analytics.repository.StudySessionRepository
 import com.studyspark.flashcard.repository.FlashcardDeckRepository
 import com.studyspark.flashcard.repository.FlashcardRepository
@@ -35,7 +37,8 @@ class AnalyticsService (
     private val cardRepository: FlashcardRepository,
     private val summaryRepository: SummaryRepository,
     private val conversationRepository: AiConversationRepository,
-    private val settingsRepository: UserSettingsRepository
+    private val settingsRepository: UserSettingsRepository,
+    private val progressRepository: LearningProgressRepository
 ){
 
     @Transactional(readOnly = true)
@@ -92,6 +95,25 @@ class AnalyticsService (
         return stats.mapNotNull { stat ->
             val title = titles[stat.materialId] ?: return@mapNotNull null
             MaterialStudyResponse(stat.materialId, title, stat.totalSeconds, stat.sessionCount)
+        }
+    }
+
+    @Transactional(readOnly = true)
+    fun getMastery(userId: UUID): List<MasteryResponse> {
+        val rows = progressRepository.findAllByUserIdOrderByLastStudiedAtDesc(userId)
+        if (rows.isEmpty()) return emptyList()
+
+        val titles = materialRepository.findAllById(rows.map { it.materialId }).associate { it.id to it.title }
+        return rows.mapNotNull { row ->
+            val title = titles[row.materialId] ?: return@mapNotNull null
+            MasteryResponse(
+                materialId = row.materialId,
+                title = title,
+                masteryLevel = row.masteryLevel.toDouble(),
+                totalAnswers = row.totalReviews,
+                correctAnswers = row.correctReviews,
+                lastStudiedAt = row.lastStudiedAt
+            )
         }
     }
 

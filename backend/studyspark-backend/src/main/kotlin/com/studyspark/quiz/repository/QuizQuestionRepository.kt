@@ -20,4 +20,7 @@ interface QuizQuestionRepository : JpaRepository<QuizQuestionEntity, UUID> {
                 "where q.quizId in :quizIds group by q.quizId"
     )
     fun countByQuizIds(@Param("quizIds") quizIds: Collection<UUID>): List<QuizQuestionCount>
+
+    @Query("select coalesce(sum(q.points), 0L) from QuizQuestionEntity q where q.quizId = :quizId")
+    fun sumPoints(@Param("quizId") quizId: UUID): Long
 }

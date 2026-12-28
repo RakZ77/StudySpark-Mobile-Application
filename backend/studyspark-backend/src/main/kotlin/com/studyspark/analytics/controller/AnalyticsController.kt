@@ -2,6 +2,7 @@ package com.studyspark.analytics.controller
 
 import com.studyspark.analytics.dto.AnalyticsOverviewResponse
 import com.studyspark.analytics.dto.DailyStudyResponse
+import com.studyspark.analytics.dto.MasteryResponse
 import com.studyspark.analytics.dto.MaterialStudyResponse
 import com.studyspark.analytics.service.AnalyticsService
 import com.studyspark.common.userId
@@ -39,4 +40,8 @@ class AnalyticsController(
         @RequestParam(defaultValue = "10") limit: Int
     ): List<MaterialStudyResponse> =
         analyticsService.getMaterialStats(jwt.userId(), limit)
+
+    @GetMapping("/mastery")
+    fun getMastery(@AuthenticationPrincipal jwt: Jwt): List<MasteryResponse> =
+        analyticsService.getMastery(jwt.userId())
 }
