@@ -1,5 +1,6 @@
 package kh.edu.rupp.studyspark.ui.register
 
+import kh.edu.rupp.studyspark.core.ui.theme.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -53,13 +54,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kh.edu.rupp.studyspark.R
 
-private val Cream = Color(0xFFFFFBF2)
-private val DeepGreen = Color(0xFF1F5A4A)
-private val InkBlack = Color(0xFF1B1B1B)
-private val Muted = Color(0xFF6B6B63)
-private val FieldBg = Color(0xFFF3F1E8)
-private val FieldBorder = Color(0xFFD9D6C8)
-private val BottomBarBg = Color(0xFFF3F1E8)
 
 @Composable
 fun RegisterScreen(
@@ -153,7 +147,7 @@ fun RegisterScreen(
                 value = fullName,
                 onValueChange = { fullName = it },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Elena Vance", color = Muted) },
+                placeholder = { Text("Full Name", color = Muted) },
                 leadingIcon = {
                     Icon(
                         painter = painterResource(R.drawable.ic_person),
@@ -175,7 +169,7 @@ fun RegisterScreen(
                 value = email,
                 onValueChange = { email = it },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("elena.vance@university.edu", color = Muted) },
+                placeholder = { Text("example@gmail.com", color = Muted) },
                 leadingIcon = {
                     Icon(
                         painter = painterResource(R.drawable.ic_email),
@@ -198,7 +192,7 @@ fun RegisterScreen(
                 value = password,
                 onValueChange = { password = it },
                 modifier = Modifier.fillMaxWidth(),
-                placeholder = { Text("Create strong password", color = Muted) },
+                placeholder = { Text("Enter a strong password", color = Muted) },
                 leadingIcon = {
                     Icon(
                         painter = painterResource(R.drawable.ic_lock),

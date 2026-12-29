@@ -1,5 +1,6 @@
 package kh.edu.rupp.studyspark.ui.splash
 
+import kh.edu.rupp.studyspark.core.ui.theme.*
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -23,8 +24,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kh.edu.rupp.studyspark.R
 
-private val Cream = Color(0xFFFFFBF2)
-private val InkBlack = Color(0xFF1B1B1B)
 
 @Composable
 fun SplashScreen() {

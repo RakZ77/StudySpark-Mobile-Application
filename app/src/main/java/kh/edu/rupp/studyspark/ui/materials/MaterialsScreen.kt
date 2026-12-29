@@ -1,5 +1,6 @@
 package kh.edu.rupp.studyspark.ui.materials
 
+import kh.edu.rupp.studyspark.core.ui.theme.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -52,16 +53,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kh.edu.rupp.studyspark.R
 
-private val Cream = Color(0xFFFFFBF2)
-private val DeepGreen = Color(0xFF1F5A4A)
-private val InkBlack = Color(0xFF1B1B1B)
-private val Muted = Color(0xFF6B6B63)
-private val CardBg = Color(0xFFF7F5EC)
-private val CardBorder = Color(0xFFD9D6C8)
-private val LightGreen = Color(0xFFDCE8D8)
-private val PanelGreen = Color(0xFFE6EFE6)
-private val PanelBorder = Color(0xFFCCDCCD)
-private val BottomBarBg = Color(0xFFF3F1E8)
 private val DashColor = Color(0xFFB9C9B6)
 
 data class MaterialItem(

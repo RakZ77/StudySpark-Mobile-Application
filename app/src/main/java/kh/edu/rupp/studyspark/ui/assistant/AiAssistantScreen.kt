@@ -54,16 +54,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kh.edu.rupp.studyspark.R
+import kh.edu.rupp.studyspark.core.ui.theme.*
 
-private val Cream = Color(0xFFFFFBF2)
-private val DeepGreen = Color(0xFF1F5A4A)
-private val InkBlack = Color(0xFF1B1B1B)
-private val Muted = Color(0xFF6B6B63)
-private val CardBg = Color(0xFFF7F5EC)
-private val CardBorder = Color(0xFFD9D6C8)
-private val LightGreen = Color(0xFFDCE8D8)
-private val PanelGreen = Color(0xFFE6EFE6)
-private val PanelBorder = Color(0xFFCCDCCD)
 
 sealed interface ResponseItem {
     data class User(val text: String, val time: String) : ResponseItem

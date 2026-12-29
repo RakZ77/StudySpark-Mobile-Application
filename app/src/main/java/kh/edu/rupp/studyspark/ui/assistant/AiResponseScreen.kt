@@ -1,5 +1,6 @@
 package kh.edu.rupp.studyspark.ui.assistant
 
+import kh.edu.rupp.studyspark.core.ui.theme.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -48,12 +49,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kh.edu.rupp.studyspark.R
 
-private val Cream = Color(0xFFFFFBF2)
-private val DeepGreen = Color(0xFF1F5A4A)
-private val InkBlack = Color(0xFF1B1B1B)
-private val Muted = Color(0xFF6B6B63)
-private val CardBg = Color(0xFFF7F5EC)
-private val CardBorder = Color(0xFFD9D6C8)
 
 data class ChatMessage(
     val text: String,

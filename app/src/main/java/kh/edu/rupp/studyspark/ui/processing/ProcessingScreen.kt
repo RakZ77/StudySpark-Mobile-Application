@@ -1,5 +1,6 @@
 package kh.edu.rupp.studyspark.ui.processing
 
+import kh.edu.rupp.studyspark.core.ui.theme.*
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -46,15 +47,6 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withStyle
 
-private val Cream = Color(0xFFFFFBF2)
-private val DeepGreen = Color(0xFF1F5A4A)
-private val InkBlack = Color(0xFF1B1B1B)
-private val Muted = Color(0xFF6B6B63)
-private val CardBg = Color(0xFFF7F5EC)
-private val CardBorder = Color(0xFFD9D6C8)
-private val LightGreen = Color(0xFFDCE8D8)
-private val PanelGreen = Color(0xFFE6EFE6)
-private val PanelBorder = Color(0xFFCCDCCD)
 private val RingTrack = Color(0xFFDCE6D9)
 private val PendingText = Color(0xFFB4B2A6)
 private val LineColor = Color(0xFFCFDCCB)

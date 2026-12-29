@@ -1,5 +1,6 @@
 package kh.edu.rupp.studyspark.ui.profile
 
+import kh.edu.rupp.studyspark.core.ui.theme.*
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -43,12 +44,6 @@ import androidx.compose.ui.unit.sp
 import kh.edu.rupp.studyspark.R
 
 private val MintBg = Color(0xFFEAF6EA)
-private val DeepGreen = Color(0xFF1F5A4A)
-private val InkBlack = Color(0xFF1B1B1B)
-private val Muted = Color(0xFF6B6B63)
-private val CardBorder = Color(0xFFD5DDD2)
-private val LightGreen = Color(0xFFDCE8D8)
-private val BottomBarBg = Color(0xFFE3F0E3)
 private val SelectedPill = Color(0xFFD3E2CF)
 private val LogoutRed = Color(0xFFB3261E)
 private val LogoutBorder = Color(0xFFE2B9B5)
