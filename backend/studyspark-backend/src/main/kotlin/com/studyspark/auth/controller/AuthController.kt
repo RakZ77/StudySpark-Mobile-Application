@@ -37,7 +37,10 @@ class AuthController(
     }
 
     @PostMapping("/logout")
-    fun logout(@Valid @RequestBody request: RefreshTokenRequest) : ResponseEntity<AuthResponse> {
+    fun logout(
+        @Valid @RequestBody request: RefreshTokenRequest
+    ): ResponseEntity<Void> {
+        authService.logout(request)
         return ResponseEntity.noContent().build()
     }
 }

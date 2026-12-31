@@ -1,4 +1,3 @@
-
 package kh.edu.rupp.studyspark
 
 import android.os.Bundle
@@ -6,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import dagger.hilt.android.AndroidEntryPoint
-import kh.edu.rupp.studyspark.ui.splash.SplashScreen
+import kh.edu.rupp.studyspark.core.navigation.AppNavigation
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
@@ -14,7 +13,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            SplashScreen()
+            AppNavigation()
         }
     }
 }
