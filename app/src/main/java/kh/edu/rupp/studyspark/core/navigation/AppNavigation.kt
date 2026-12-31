@@ -21,6 +21,7 @@ import kh.edu.rupp.studyspark.feature.home.ui.HomeScreen
 import kh.edu.rupp.studyspark.feature.auth.ui.LoginScreen
 import kh.edu.rupp.studyspark.feature.profile.ui.ProfileScreen
 import kh.edu.rupp.studyspark.feature.auth.ui.RegisterScreen
+import kh.edu.rupp.studyspark.feature.folder.ui.FolderListRoute
 import kh.edu.rupp.studyspark.feature.splash.SplashScreen
 
 /** Chooses which part of the app to show, based only on the login session. */
@@ -96,8 +97,8 @@ private fun MainNavigation(session: Session, onLogOut: () -> Unit) {
     val onTabSelected: (String) -> Unit = { tab ->
         when (tab) {
             "Home" -> switchTo(HomeKey)
+            "Materials" -> switchTo(FolderListKey)
             "ME" -> switchTo(ProfileKey)
-            else -> Toast.makeText(context, "$tab is coming in the next step", Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -117,6 +118,14 @@ private fun MainNavigation(session: Session, onLogOut: () -> Unit) {
                     userName = session.displayName,
                     onLogOut = onLogOut,
                     onTabSelected = onTabSelected
+                )
+            }
+            entry<FolderListKey> {
+                FolderListRoute(
+                    onTabSelected = onTabSelected,
+                    onOpenFolder = { folder ->
+                        Toast.makeText(context, "Materials in \"${folder.name}\" come in the next step", Toast.LENGTH_SHORT).show()
+                    }
                 )
             }
         }

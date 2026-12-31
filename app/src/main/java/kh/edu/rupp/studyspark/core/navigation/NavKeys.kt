@@ -7,3 +7,4 @@ import kotlinx.serialization.Serializable
 @Serializable data object RegisterKey: NavKey
 @Serializable data object HomeKey: NavKey
 @Serializable data object ProfileKey: NavKey
+@Serializable data object FolderListKey : NavKey

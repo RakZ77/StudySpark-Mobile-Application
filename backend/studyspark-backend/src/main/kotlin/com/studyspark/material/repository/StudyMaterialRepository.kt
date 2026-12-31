@@ -7,6 +7,11 @@ import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
 import java.util.UUID
 
+interface FolderMaterialCount {
+    val folderId: UUID
+    val total: Long
+}
+
 interface StudyMaterialRepository : JpaRepository<StudyMaterialEntity, UUID> {
 
     fun findByIdAndUserId(id: UUID, userId: UUID): StudyMaterialEntity?
@@ -25,4 +30,12 @@ interface StudyMaterialRepository : JpaRepository<StudyMaterialEntity, UUID> {
     fun markProcessingAsFailed(): Int
 
     fun countByUserId(userId: UUID): Long
+
+    fun countByFolderId(folderId: UUID): Long
+
+    @Query(
+        "select m.folderId as folderId, count(m) as total from StudyMaterialEntity m " +
+                "where m.folderId in :folderIds group by m.folderId"
+    )
+    fun countByFolderIds(@Param("folderIds") folderIds: Collection<UUID>): List<FolderMaterialCount>
 }

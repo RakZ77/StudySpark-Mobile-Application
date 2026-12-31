@@ -28,17 +28,22 @@ class FolderService(
         }
 
         val folder = folderRepository.saveAndFlush(FolderEntity(userId = userId, name = name))
-        return folder.toResponse()
+        return folder.toResponse(0)
     }
 
     @Transactional(readOnly = true)
-    fun getFolders(userId: UUID): List<FolderResponse> =
-        folderRepository.findAllByUserIdAndParentFolderIdIsNullOrderByNameAsc(userId)
-            .map { it.toResponse() }
+    fun getFolders(userId: UUID): List<FolderResponse> {
+        val folders = folderRepository.findAllByUserIdAndParentFolderIdIsNullOrderByNameAsc(userId)
+        if (folders.isEmpty()) return emptyList()
+
+        val counts = materialRepository.countByFolderIds(folders.map { requireNotNull(it.id) })
+            .associate { it.folderId to it.total }
+        return folders.map { it.toResponse(counts[it.id] ?: 0L) }
+    }
 
     @Transactional(readOnly = true)
     fun getFolder(userId: UUID, folderId: UUID): FolderResponse =
-        findOwnedFolder(userId, folderId).toResponse()
+        findOwnedFolder(userId, folderId).toResponse(materialRepository.countByFolderId(folderId))
 
     @Transactional
     fun renameFolder(userId: UUID, folderId: UUID, request: FolderRequest): FolderResponse {
@@ -50,7 +55,8 @@ class FolderService(
         }
 
         folder.name = name
-        return folderRepository.saveAndFlush(folder).toResponse()
+        return folderRepository.saveAndFlush(folder)
+            .toResponse(materialRepository.countByFolderId(folderId))
     }
 
     @Transactional
@@ -68,9 +74,10 @@ class FolderService(
         folderRepository.findByIdAndUserId(folderId, userId)
             ?: throw ResourceNotFoundException("Folder not found")
 
-    private fun FolderEntity.toResponse() = FolderResponse(
+    private fun FolderEntity.toResponse(materialCount: Long) = FolderResponse(
         id = requireNotNull(id),
         name = name,
+        materialCount = materialCount,
         createdAt = requireNotNull(createdAt),
         updatedAt = requireNotNull(updatedAt)
     )
