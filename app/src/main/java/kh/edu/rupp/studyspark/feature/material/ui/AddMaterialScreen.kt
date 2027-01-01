@@ -48,6 +48,8 @@ enum class MaterialSource { PDF, IMAGE, TEXT }
 fun AddMaterialScreen(
     initialSelected: MaterialSource? = null,
     contextName: String = "Introduction to Artificial Intelligence",
+    isUploading: Boolean = false,
+    errorMessage: String? = null,
     onClose: () -> Unit = {},
     onChangeContext: () -> Unit = {},
     onContinue: (MaterialSource) -> Unit = {},
@@ -109,7 +111,7 @@ fun AddMaterialScreen(
                 iconRes = R.drawable.ic_pdf,
                 title = "Upload PDF",
                 description = "Select PDF documents, lecture slides, syllabus, or academic papers.",
-                tag = "Up to 50MB",
+                tag = "Up to 10MB",
                 selected = selected == MaterialSource.PDF,
                 contextName = contextName,
                 onChangeContext = onChangeContext,
@@ -178,9 +180,14 @@ fun AddMaterialScreen(
                 .padding(horizontal = 16.dp, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
+            if (errorMessage != null) {
+                Text(text = errorMessage, color = ErrorRed, fontSize = 13.sp)
+                Spacer(Modifier.height(10.dp))
+            }
+
             Button(
                 onClick = { selected?.let(onContinue) },
-                enabled = selected != null,
+                enabled = selected != null && !isUploading,
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(52.dp),
@@ -191,7 +198,7 @@ fun AddMaterialScreen(
                     disabledContentColor = Color.White.copy(alpha = 0.85f)
                 )
             ) {
-                Text("Continue", fontSize = 16.sp, fontWeight = FontWeight.Medium)
+                Text(if (isUploading) "Uploading..." else "Continue", fontSize = 16.sp, fontWeight = FontWeight.Medium)
                 Spacer(Modifier.width(8.dp))
                 Icon(
                     painter = painterResource(R.drawable.ic_arrow_forward),

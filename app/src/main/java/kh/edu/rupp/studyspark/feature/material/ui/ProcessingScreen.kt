@@ -1,4 +1,4 @@
-package kh.edu.rupp.studyspark.feature.processing.ui
+package kh.edu.rupp.studyspark.feature.material.ui
 
 import kh.edu.rupp.studyspark.core.ui.theme.*
 import androidx.compose.foundation.Canvas
@@ -25,6 +25,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -81,6 +82,8 @@ fun ProcessingScreen(
     progress: Float = 0.72f,
     steps: List<ProcessingStep> = DefaultSteps,
     tip: String = "AI automatically extracts key formulas and definitions into flashcards.",
+    errorMessage: String? = null,
+    onRetry: (() -> Unit)? = null,
     onBack: () -> Unit = {},
     onProfile: () -> Unit = {}
 ) {
@@ -213,6 +216,14 @@ fun ProcessingScreen(
             }
 
             Spacer(Modifier.height(16.dp))
+
+            if (errorMessage != null) {
+                Text(text = errorMessage, color = ErrorRed, fontSize = 13.sp, textAlign = TextAlign.Center)
+                if (onRetry != null) {
+                    TextButton(onClick = onRetry) { Text("Try again", color = DeepGreen) }
+                }
+                Spacer(Modifier.height(12.dp))
+            }
 
             // Study tip
             val tipShape = RoundedCornerShape(16.dp)

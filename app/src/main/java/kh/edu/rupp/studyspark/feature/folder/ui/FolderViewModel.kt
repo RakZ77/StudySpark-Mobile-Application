@@ -62,6 +62,11 @@ class FolderViewModel @Inject constructor(
         _uiState.update { it.copy(actionError = null) }
     }
 
+    /** Reloads quietly, without the full-screen spinner. */
+    fun refresh() {
+        viewModelScope.launch { fetchFolders() }
+    }
+
     private fun <T> runAction(
         onDone: () -> Unit,
         call: suspend () -> Result<T>

@@ -8,3 +8,6 @@ import kotlinx.serialization.Serializable
 @Serializable data object HomeKey: NavKey
 @Serializable data object ProfileKey: NavKey
 @Serializable data object FolderListKey : NavKey
+@Serializable data class MaterialListKey(val folderId: String, val folderName: String) : NavKey
+@Serializable data class AddMaterialKey(val folderId: String, val folderName: String) : NavKey
+@Serializable data class ProcessingKey(val materialId: String) : NavKey

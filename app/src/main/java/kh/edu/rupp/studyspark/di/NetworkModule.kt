@@ -10,6 +10,7 @@ import kh.edu.rupp.studyspark.core.network.TokenAuthenticator
 import kh.edu.rupp.studyspark.core.network.apiJson
 import kh.edu.rupp.studyspark.feature.auth.data.AuthApi
 import kh.edu.rupp.studyspark.feature.folder.data.FolderApi
+import kh.edu.rupp.studyspark.feature.material.data.MaterialApi
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -78,4 +79,9 @@ object NetworkModule {
     @Singleton
     fun provideFolderApi(@Named("authed") retrofit: Retrofit): FolderApi =
         retrofit.create(FolderApi::class.java)
+
+    @Provides
+    @Singleton
+    fun provideMaterialApi(@Named("authed") retrofit: Retrofit): MaterialApi =
+        retrofit.create(MaterialApi::class.java)
 }

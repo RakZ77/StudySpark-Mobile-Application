@@ -22,6 +22,10 @@ import kh.edu.rupp.studyspark.feature.auth.ui.LoginScreen
 import kh.edu.rupp.studyspark.feature.profile.ui.ProfileScreen
 import kh.edu.rupp.studyspark.feature.auth.ui.RegisterScreen
 import kh.edu.rupp.studyspark.feature.folder.ui.FolderListRoute
+import kh.edu.rupp.studyspark.feature.material.data.isInProgress
+import kh.edu.rupp.studyspark.feature.material.ui.AddMaterialRoute
+import kh.edu.rupp.studyspark.feature.material.ui.MaterialListRoute
+import kh.edu.rupp.studyspark.feature.material.ui.ProcessingRoute
 import kh.edu.rupp.studyspark.feature.splash.SplashScreen
 
 /** Chooses which part of the app to show, based only on the login session. */
@@ -123,9 +127,44 @@ private fun MainNavigation(session: Session, onLogOut: () -> Unit) {
             entry<FolderListKey> {
                 FolderListRoute(
                     onTabSelected = onTabSelected,
-                    onOpenFolder = { folder ->
-                        Toast.makeText(context, "Materials in \"${folder.name}\" come in the next step", Toast.LENGTH_SHORT).show()
+                    onOpenFolder = { folder -> backStack.add(MaterialListKey(folder.id, folder.name)) }
+                )
+            }
+            entry<MaterialListKey> { key ->
+                MaterialListRoute(
+                    folderId = key.folderId,
+                    folderName = key.folderName,
+                    onBack = { backStack.removeLastOrNull() },
+                    onAddMaterial = { backStack.add(AddMaterialKey(key.folderId, key.folderName)) },
+                    onOpenMaterial = { material ->
+                        if (material.isInProgress()) {
+                            backStack.add(ProcessingKey(material.id))
+                        } else {
+                            Toast.makeText(context, "Material details come in the next step", Toast.LENGTH_SHORT).show()
+                        }
+                    },
+                    onTabSelected = onTabSelected
+                )
+            }
+            entry<AddMaterialKey> { key ->
+                AddMaterialRoute(
+                    folderId = key.folderId,
+                    folderName = key.folderName,
+                    onClose = { backStack.removeLastOrNull() },
+                    onChangeFolder = { switchTo(FolderListKey) },
+                    onUploaded = { material ->
+                        // Replace the upload screen with the processing screen, so Back returns to the list.
+                        backStack.removeLastOrNull()
+                        backStack.add(ProcessingKey(material.id))
                     }
+                )
+            }
+            entry<ProcessingKey> { key ->
+                ProcessingRoute(
+                    materialId = key.materialId,
+                    onFinished = { backStack.removeLastOrNull() },
+                    onBack = { backStack.removeLastOrNull() },
+                    onProfile = { switchTo(ProfileKey) }
                 )
             }
         }

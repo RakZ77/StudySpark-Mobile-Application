@@ -53,6 +53,8 @@ fun FolderListRoute(
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
+    LaunchedEffect(Unit) { viewModel.refresh() }
+
     FolderListScreen(
         state = state,
         onRetry = viewModel::load,

@@ -56,14 +56,14 @@ import kh.edu.rupp.studyspark.R
 private val DashColor = Color(0xFFB9C9B6)
 
 data class MaterialItem(
+    val id: String = "",
+    val type: String = "pdf",
     val title: String,
     val meta: String,
     val statusLabel: String,
     val actionLabel: String = "",
     val featured: Boolean = false
 )
-
-private val Filters = listOf("All (8)", "PDFs (4)", "Images (2)", "Notes (2)")
 
 private val DefaultMaterials = listOf(
     MaterialItem(
@@ -94,6 +94,8 @@ private val DefaultMaterials = listOf(
 
 @Composable
 fun MaterialsScreen(
+    title: String = "My Materials",
+    emptyMessage: String = "No materials found.",
     materials: List<MaterialItem> = DefaultMaterials,
     onBack: () -> Unit = {},
     onAddMaterial: () -> Unit = {},
@@ -105,10 +107,19 @@ fun MaterialsScreen(
     onTabSelected: (String) -> Unit = {}
 ) {
     var query by remember { mutableStateOf("") }
-    var filter by remember { mutableStateOf(Filters.first()) }
     var selectedTab by remember { mutableStateOf("Materials") }
 
-    val visible = materials.filter { it.title.contains(query, ignoreCase = true) }
+    var filter by remember { mutableStateOf("all") }
+    val filterOptions = listOf(
+        "all" to "All (${materials.size})",
+        "pdf" to "PDFs (${materials.count { it.type == "pdf" }})",
+        "image" to "Images (${materials.count { it.type == "image" }})",
+        "text_note" to "Notes (${materials.count { it.type == "text_note" }})"
+    )
+
+    val visible = materials.filter {
+        (filter == "all" || it.type == filter) && it.title.contains(query, ignoreCase = true)
+    }
 
     Column(
         modifier = Modifier
@@ -142,7 +153,7 @@ fun MaterialsScreen(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "My Materials",
+                        text = title,
                         fontFamily = FontFamily.Serif,
                         fontWeight = FontWeight.Bold,
                         fontSize = 26.sp,
@@ -228,11 +239,11 @@ fun MaterialsScreen(
 
             // Filter chips
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Filters.forEach { label ->
+                filterOptions.forEach { (key, label) ->
                     FilterChip(
                         label = label,
-                        selected = label == filter,
-                        onClick = { filter = label }
+                        selected = key == filter,
+                        onClick = { filter = key }
                     )
                 }
             }
@@ -294,7 +305,7 @@ fun MaterialsScreen(
             // Material cards
             if (visible.isEmpty()) {
                 Text(
-                    text = "No materials found.",
+                    text = if (materials.isEmpty()) emptyMessage else "No materials found.",
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(vertical = 24.dp),
@@ -322,28 +333,6 @@ fun MaterialsScreen(
                     }
                 }
             }
-
-            Spacer(Modifier.height(20.dp))
-
-            // Archive footer
-            Text(
-                text = buildAnnotatedString {
-                    append("Looking for archived semesters? ")
-                    withStyle(
-                        SpanStyle(
-                            color = DeepGreen,
-                            fontWeight = FontWeight.Bold,
-                            textDecoration = TextDecoration.Underline
-                        )
-                    ) { append("Browse Archive") }
-                },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable { onBrowseArchive() },
-                textAlign = TextAlign.Center,
-                fontSize = 12.sp,
-                color = Muted
-            )
 
             Spacer(Modifier.height(20.dp))
         }
@@ -492,26 +481,28 @@ private fun MaterialCard(
                 label = item.statusLabel,
                 iconRes = R.drawable.ic_check_circle
             )
-            Row(
-                modifier = Modifier
-                    .clip(RoundedCornerShape(8.dp))
-                    .clickable { onAction() }
-                    .padding(horizontal = 4.dp, vertical = 2.dp),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = item.actionLabel,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = DeepGreen
-                )
-                Spacer(Modifier.width(4.dp))
-                Icon(
-                    painter = painterResource(R.drawable.ic_arrow_forward),
-                    contentDescription = null,
-                    tint = DeepGreen,
-                    modifier = Modifier.size(14.dp)
-                )
+            if (item.actionLabel.isNotEmpty()) {
+                Row(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable { onAction() }
+                        .padding(horizontal = 4.dp, vertical = 2.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = item.actionLabel,
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = DeepGreen
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    Icon(
+                        painter = painterResource(R.drawable.ic_arrow_forward),
+                        contentDescription = null,
+                        tint = DeepGreen,
+                        modifier = Modifier.size(14.dp)
+                    )
+                }
             }
         }
     }
